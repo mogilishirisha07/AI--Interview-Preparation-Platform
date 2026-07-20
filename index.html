@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ app_name }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h3 class="mb-0">Welcome back, {{ current_user.name.split(' ')[0] }} 👋</h3>
+        <p class="text-secondary mb-0">Here's how your interview prep is going.</p>
+    </div>
+    <a href="{{ url_for('interview.setup') }}" class="btn btn-brand"><i class="bi bi-play-fill"></i> Start New Interview</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-tint-indigo"><i class="bi bi-journal-check"></i></div>
+            <div class="stat-value">{{ total_sessions }}</div>
+            <div class="stat-label">Practice Sessions</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-tint-cyan"><i class="bi bi-graph-up"></i></div>
+            <div class="stat-value">{{ avg_score }}</div>
+            <div class="stat-label">Average Score</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-tint-green"><i class="bi bi-trophy"></i></div>
+            <div class="stat-value">{{ highest }}</div>
+            <div class="stat-label">Highest Score</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-tint-amber"><i class="bi bi-lightning-charge"></i></div>
+            <div class="stat-value">{{ predicted_score }}</div>
+            <div class="stat-label">Predicted Next Score</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h6 class="mb-3">Score Trend (Last 15 Sessions)</h6>
+            <canvas id="scoreTrendChart" height="90"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            <h6 class="mb-3">Weak &amp; Strong Topics</h6>
+            <div class="mb-3">
+                <div class="small text-secondary mb-1">Needs Improvement</div>
+                {% if weak_topics %}
+                    {% for topic, score in weak_topics %}
+                    <span class="topic-pill pill-weak">{{ topic }} · {{ score }}%</span>
+                    {% endfor %}
+                {% else %}
+                    <p class="small text-secondary mb-0">No weak topics detected yet — keep practicing!</p>
+                {% endif %}
+            </div>
+            <div>
+                <div class="small text-secondary mb-1">Strong Topics</div>
+                {% if strong_topics %}
+                    {% for topic, score in strong_topics %}
+                    <span class="topic-pill pill-strong">{{ topic }} · {{ score }}%</span>
+                    {% endfor %}
+                {% else %}
+                    <p class="small text-secondary mb-0">Complete a few sessions to see your strengths.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h6 class="mb-3">Weekly Progress</h6>
+            <canvas id="weeklyChart" height="180"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h6 class="mb-3">Monthly Progress</h6>
+            <canvas id="monthlyChart" height="180"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h6 class="mb-3">Topic-wise Performance</h6>
+            <canvas id="topicChart" height="180"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0">Recent Sessions</h6>
+        <a href="{{ url_for('interview.history') }}" class="small">View all</a>
+    </div>
+    {% if recent_sessions %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Date</th><th>Category</th><th>Difficulty</th><th>Score</th><th></th></tr></thead>
+            <tbody>
+                {% for s in recent_sessions %}
+                <tr>
+                    <td>{{ s.date.strftime('%d %b %Y') }}</td>
+                    <td>{{ s.category }}</td>
+                    <td><span class="badge badge-difficulty-{{ s.difficulty }}">{{ s.difficulty }}</span></td>
+                    <td class="fw-semibold">{{ s.score }}</td>
+                    <td><a href="{{ url_for('interview.finish_session', session_id=s.id) }}" class="btn btn-sm btn-outline-brand">View Report</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-secondary mb-0">No sessions yet. <a href="{{ url_for('interview.setup') }}">Start your first interview</a>!</p>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+fetch("{{ url_for('dashboard.progress_data') }}")
+  .then(r => r.json())
+  .then(data => {
+    const brand = "#4f46e5", cyan = "#06b6d4";
+
+    new Chart(document.getElementById('scoreTrendChart'), {
+        type: 'line',
+        data: {
+            labels: data.score_trend.labels,
+            datasets: [{ label: 'Score', data: data.score_trend.values, borderColor: brand,
+                         backgroundColor: 'rgba(79,70,229,0.1)', tension: 0.35, fill: true }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
+    });
+
+    new Chart(document.getElementById('weeklyChart'), {
+        type: 'bar',
+        data: { labels: data.weekly.labels, datasets: [{ label: 'Avg Score', data: data.weekly.values, backgroundColor: brand, borderRadius: 6 }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
+    });
+
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: { labels: data.monthly.labels, datasets: [{ label: 'Avg Score', data: data.monthly.values, backgroundColor: cyan, borderRadius: 6 }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
+    });
+
+    new Chart(document.getElementById('topicChart'), {
+        type: 'radar',
+        data: { labels: data.topics.labels, datasets: [{ label: 'Score', data: data.topics.values,
+                 backgroundColor: 'rgba(79,70,229,0.2)', borderColor: brand }] },
+        options: { scales: { r: { min: 0, max: 100 } } }
+    });
+  });
+</script>
+{% endblock %}

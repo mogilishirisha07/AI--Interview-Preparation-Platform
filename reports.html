@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Student Reports · {{ app_name }}{% endblock %}
+{% block content %}
+<h4 class="mb-4">Student Reports</h4>
+
+<div class="card p-4">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Student</th><th>Email</th><th>Sessions Completed</th><th>Average Score</th></tr></thead>
+            <tbody>
+                {% for row in report_rows %}
+                <tr>
+                    <td>{{ row.user.name }}</td>
+                    <td>{{ row.user.email }}</td>
+                    <td>{{ row.session_count }}</td>
+                    <td>
+                        <span class="fw-semibold">{{ row.avg_score }}</span>
+                        <div class="progress progress-thin mt-1" style="max-width:120px;">
+                            <div class="progress-bar" style="width: {{ row.avg_score }}%; background-color:#4f46e5;"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-secondary">No student data yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

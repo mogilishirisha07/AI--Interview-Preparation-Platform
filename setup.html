@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Start Interview · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4 p-md-5">
+            <h4 class="mb-1">AI Interview Generator</h4>
+            <p class="text-secondary">Choose your interview type and difficulty. Questions are randomized every session.</p>
+
+            <div class="alert alert-info py-2 small">
+                <i class="bi bi-stars"></i> Based on your recent performance, we recommend
+                <strong>{{ recommended }}</strong> difficulty.
+            </div>
+
+            <form method="POST" action="{{ url_for('interview.start') }}">
+                <label class="form-label fw-semibold">Interview Type</label>
+                <div class="row g-2 mb-4">
+                    {% for cat in categories %}
+                    <div class="col-md-4">
+                        <input type="radio" class="btn-check" name="category" id="cat-{{ cat }}" value="{{ cat }}" {% if loop.first %}checked{% endif %} required>
+                        <label class="btn btn-outline-brand w-100" for="cat-{{ cat }}">
+                            {% if cat == 'HR' %}<i class="bi bi-person-badge"></i>{% elif cat == 'Technical' %}<i class="bi bi-cpu"></i>{% else %}<i class="bi bi-calculator"></i>{% endif %}
+                            {{ cat }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <label class="form-label fw-semibold">Difficulty</label>
+                <div class="row g-2 mb-4">
+                    {% for diff in difficulties %}
+                    <div class="col-md-4">
+                        <input type="radio" class="btn-check" name="difficulty" id="diff-{{ diff }}" value="{{ diff }}" {% if diff == recommended %}checked{% endif %} required>
+                        <label class="btn btn-outline-brand w-100" for="diff-{{ diff }}">{{ diff }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <label class="form-label fw-semibold">Mode</label>
+                <div class="row g-2 mb-4">
+                    <div class="col-md-6">
+                        <input type="radio" class="btn-check" name="mode" id="mode-practice" value="practice" checked>
+                        <label class="btn btn-outline-brand w-100" for="mode-practice">
+                            <i class="bi bi-journal-text"></i> Practice (no timer)
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="radio" class="btn-check" name="mode" id="mode-mock" value="mock">
+                        <label class="btn btn-outline-brand w-100" for="mode-mock">
+                            <i class="bi bi-stopwatch"></i> Mock Interview (timed)
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-brand btn-lg w-100"><i class="bi bi-play-fill"></i> Generate Interview</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

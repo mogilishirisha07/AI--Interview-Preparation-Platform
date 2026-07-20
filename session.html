@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Interview Session · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <span class="badge badge-difficulty-{{ session_obj.difficulty }}">{{ session_obj.difficulty }}</span>
+                <span class="badge bg-secondary-subtle text-dark">{{ session_obj.category }}</span>
+                {% if is_mock %}<span class="badge bg-danger-subtle text-danger">Mock Interview</span>{% endif %}
+            </div>
+            {% if is_mock %}
+            <div id="interviewTimer" class="text-danger"><i class="bi bi-stopwatch"></i> <span id="timerDisplay">02:00</span></div>
+            {% endif %}
+        </div>
+
+        <div class="progress progress-thin mb-4">
+            <div class="progress-bar" style="width: {{ ((q_index) / total * 100)|round(1) }}%; background-color:#4f46e5;"></div>
+        </div>
+
+        <div class="question-card mb-3">
+            <div class="small text-secondary mb-2">Question {{ q_index + 1 }} of {{ total }} &middot; Topic: {{ question.topic or question.category }}</div>
+            <h4 class="mb-4">{{ question.question }}</h4>
+
+            <textarea id="answerText" class="form-control" rows="7" placeholder="Type your answer here...">{{ current_answer_text }}</textarea>
+
+            <div id="feedbackBox" class="alert alert-light border mt-3 d-none"></div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <span class="text-secondary small align-self-center">Answer honestly — the AI evaluates grammar, relevance, technical accuracy &amp; confidence.</span>
+                <button id="submitAnswerBtn" class="btn btn-brand px-4">
+                    {% if q_index + 1 == total %}Submit &amp; Finish <i class="bi bi-check2-circle"></i>{% else %}Next Question <i class="bi bi-arrow-right"></i>{% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const sessionId = {{ session_obj.id }};
+const qIndex = {{ q_index }};
+const isMock = {{ 'true' if is_mock else 'false' }};
+const submitUrl = "{{ url_for('interview.submit_answer', session_id=session_obj.id) }}";
+
+const submitBtn = document.getElementById('submitAnswerBtn');
+const answerText = document.getElementById('answerText');
+const feedbackBox = document.getElementById('feedbackBox');
+
+let submitted = false;
+
+function submitAnswer(auto) {
+    if (submitted) return;
+    submitted = true;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = 'Evaluating <span class="spinner-border spinner-border-sm"></span>';
+
+    const formData = new FormData();
+    formData.append('q_index', qIndex);
+    formData.append('answer_text', answerText.value);
+
+    fetch(submitUrl, { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) { alert(data.error); submitted = false; submitBtn.disabled = false; return; }
+
+            feedbackBox.classList.remove('d-none');
+            feedbackBox.innerHTML = `
+                <div class="d-flex flex-wrap gap-3 mb-2">
+                    <span class="badge bg-primary-subtle text-primary">Grammar: ${data.scores.grammar_score}</span>
+                    <span class="badge bg-info-subtle text-info">Relevance: ${data.scores.relevance_score}</span>
+                    <span class="badge bg-success-subtle text-success">Technical: ${data.scores.technical_score}</span>
+                    <span class="badge bg-warning-subtle text-warning">Confidence: ${data.scores.confidence_score}</span>
+                </div>
+                <div>${data.feedback}</div>
+            `;
+
+            setTimeout(() => { window.location.href = data.next_url; }, auto ? 800 : 1400);
+        })
+        .catch(() => { submitted = false; submitBtn.disabled = false; submitBtn.innerHTML = 'Try Again'; });
+}
+
+submitBtn.addEventListener('click', () => submitAnswer(false));
+
+{% if is_mock %}
+let totalSeconds = 120;
+const timerDisplay = document.getElementById('timerDisplay');
+const timerInterval = setInterval(() => {
+    totalSeconds--;
+    timerDisplay.textContent = formatTime(Math.max(totalSeconds, 0));
+    if (totalSeconds <= 0) {
+        clearInterval(timerInterval);
+        submitAnswer(true);
+    }
+}, 1000);
+{% endif %}
+</script>
+{% endblock %}

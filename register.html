@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Register · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 500px;">
+        <div class="text-center mb-4">
+            <div class="brand-mark"><i class="bi bi-mortarboard-fill"></i> AI Interview Prep</div>
+            <p class="text-secondary mb-0">Create your student account to start practicing.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} py-2">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" name="name" required autofocus placeholder="Jane Doe">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Email address</label>
+                <input type="email" class="form-control" name="email" required placeholder="you@example.com">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">College</label>
+                    <input type="text" class="form-control" name="college" placeholder="Your College">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Branch</label>
+                    <input type="text" class="form-control" name="branch" placeholder="e.g. CSE">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" required placeholder="••••••••">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-control" name="confirm_password" required placeholder="••••••••">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-brand w-100 mt-2">Create Account</button>
+        </form>
+
+        <p class="text-center text-secondary mt-4 mb-0 small">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

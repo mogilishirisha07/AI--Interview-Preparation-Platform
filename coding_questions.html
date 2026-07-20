@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Manage Coding Questions · {{ app_name }}{% endblock %}
+{% block content %}
+<h4 class="mb-4">Manage Coding Questions</h4>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h6 class="mb-3">Add New Coding Problem</h6>
+            <form method="POST">
+                <div class="mb-2">
+                    <label class="form-label small">Title</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Description</label>
+                    <textarea name="description" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Difficulty</label>
+                    <select name="difficulty" class="form-select" required>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Sample Input</label>
+                    <textarea name="sample_input" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Sample Output</label>
+                    <textarea name="sample_output" class="form-control" rows="2" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Starter Code</label>
+                    <textarea name="starter_code" class="form-control" rows="3" placeholder="# starter code shown to students"></textarea>
+                </div>
+                <button type="submit" class="btn btn-brand w-100"><i class="bi bi-plus-circle"></i> Add Problem</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h6 class="mb-3">All Coding Problems ({{ coding_questions|length }})</h6>
+            <div class="table-responsive" style="max-height: 640px; overflow-y:auto;">
+                <table class="table align-middle table-sm">
+                    <thead><tr><th>Title</th><th>Difficulty</th><th></th></tr></thead>
+                    <tbody>
+                        {% for cq in coding_questions %}
+                        <tr>
+                            <td>{{ cq.title }}</td>
+                            <td><span class="badge badge-difficulty-{{ cq.difficulty }}">{{ cq.difficulty }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.delete_coding_question', cq_id=cq.id) }}" onsubmit="return confirm('Delete this problem?');">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

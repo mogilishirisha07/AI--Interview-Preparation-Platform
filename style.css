@@ -1,0 +1,211 @@
+/* ===========================================================
+   AI Interview Preparation Platform — Custom Stylesheet
+   =========================================================== */
+
+:root {
+    --brand: #4f46e5;
+    --brand-dark: #4338ca;
+    --brand-light: #eef2ff;
+    --accent: #06b6d4;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --radius: 14px;
+}
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #f6f7fb;
+    color: #1f2333;
+}
+
+h1, h2, h3, h4, h5, .navbar-brand, .card-title, .fw-brand {
+    font-family: 'Poppins', 'Inter', sans-serif;
+}
+
+/* ---------- Navbar ---------- */
+.app-navbar {
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(20, 20, 43, 0.06);
+    padding: 0.6rem 0;
+}
+.app-navbar .navbar-brand {
+    font-weight: 700;
+    color: var(--brand);
+    font-size: 1.25rem;
+}
+.app-navbar .nav-link {
+    font-weight: 500;
+    color: #4b4f63;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 8px;
+    transition: all .15s ease;
+}
+.app-navbar .nav-link:hover, .app-navbar .nav-link.active {
+    background: var(--brand-light);
+    color: var(--brand);
+}
+.avatar-circle {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: 0 2px 14px rgba(20, 20, 43, 0.06);
+}
+.stat-card {
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    background: white;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+.stat-card .stat-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: .75rem;
+}
+.stat-card .stat-value { font-size: 1.9rem; font-weight: 700; font-family: 'Poppins', sans-serif; }
+.stat-card .stat-label { color: #767b91; font-size: 0.85rem; font-weight: 500; }
+
+.bg-tint-indigo { background: #eef2ff; color: var(--brand); }
+.bg-tint-cyan { background: #ecfeff; color: #0891b2; }
+.bg-tint-green { background: #ecfdf5; color: var(--success); }
+.bg-tint-amber { background: #fffbeb; color: var(--warning); }
+.bg-tint-rose { background: #fef2f2; color: var(--danger); }
+
+/* ---------- Buttons ---------- */
+.btn-brand {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: white;
+    font-weight: 600;
+}
+.btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: white; }
+.btn-outline-brand {
+    border-color: var(--brand);
+    color: var(--brand);
+    font-weight: 600;
+}
+.btn-outline-brand:hover { background: var(--brand); color: white; }
+
+/* ---------- Auth pages ---------- */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 45%, #06b6d4 100%);
+    padding: 2rem 1rem;
+}
+.auth-card {
+    background: white;
+    border-radius: 18px;
+    max-width: 440px;
+    width: 100%;
+    padding: 2.2rem;
+    box-shadow: 0 20px 50px rgba(20, 20, 60, 0.25);
+}
+.auth-card .brand-mark {
+    font-weight: 700;
+    color: var(--brand);
+    font-size: 1.4rem;
+    margin-bottom: 0.25rem;
+}
+
+/* ---------- Landing / Home ---------- */
+.hero-section {
+    background: radial-gradient(circle at top left, #4f46e5, #312e81 60%);
+    color: white;
+    padding: 5rem 0 6rem;
+}
+.hero-section h1 { font-weight: 700; font-size: 2.6rem; }
+.feature-icon-box {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: var(--brand-light);
+    color: var(--brand);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+}
+
+/* ---------- Question / Session cards ---------- */
+.question-card {
+    border-radius: var(--radius);
+    background: white;
+    padding: 2rem;
+}
+.badge-difficulty-Easy { background: #dcfce7; color: #166534; }
+.badge-difficulty-Medium { background: #fef3c7; color: #92400e; }
+.badge-difficulty-Hard { background: #fee2e2; color: #991b1b; }
+
+.progress-thin { height: 8px; border-radius: 5px; }
+
+#interviewTimer {
+    font-family: 'Poppins', monospace;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* ---------- Coding editor ---------- */
+#codeEditor {
+    width: 100%;
+    min-height: 340px;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.92rem;
+    background: #1e1e2e;
+    color: #e5e5f0;
+    border-radius: 10px;
+    padding: 1rem;
+    border: none;
+    resize: vertical;
+}
+.output-box {
+    background: #0f172a;
+    color: #a7f3d0;
+    border-radius: 10px;
+    padding: 1rem;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem;
+    min-height: 120px;
+    white-space: pre-wrap;
+}
+
+/* ---------- Misc ---------- */
+.score-ring-label { font-weight: 700; font-size: 1.6rem; }
+.topic-pill {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .35rem .75rem; border-radius: 999px;
+    font-size: .82rem; font-weight: 600; margin: .2rem;
+}
+.pill-weak { background: #fef2f2; color: #b91c1c; }
+.pill-strong { background: #ecfdf5; color: #15803d; }
+
+/* ---------- Dark mode ---------- */
+[data-bs-theme="dark"] body { background: #12131c; color: #e4e6f0; }
+[data-bs-theme="dark"] .app-navbar { background: #1a1c29; }
+[data-bs-theme="dark"] .app-navbar .nav-link { color: #c6c9dc; }
+[data-bs-theme="dark"] .card,
+[data-bs-theme="dark"] .stat-card,
+[data-bs-theme="dark"] .question-card { background: #1a1c29; color: #e4e6f0; }
+[data-bs-theme="dark"] .auth-card { background: #1a1c29; color: #e4e6f0; }
+[data-bs-theme="dark"] .table { color: #e4e6f0; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .hero-section h1 { font-size: 1.9rem; }
+    .stat-card .stat-value { font-size: 1.5rem; }
+}
