@@ -34,12 +34,12 @@ def create_app():
         return User.query.get(int(user_id))
 
     # ---- Register blueprints ----
-    from auth import auth_bp
-    from dashboard import dashboard_bp
-    from interview import interview_bp
-    from coding import coding_bp
-    from admin import admin_bp
-    from api import api_bp
+    from routes.auth import auth_bp
+    from routes.dashboard import dashboard_bp
+    from routes.interview import interview_bp
+    from routes.coding import coding_bp
+    from routes.admin import admin_bp
+    from routes.api import api_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
