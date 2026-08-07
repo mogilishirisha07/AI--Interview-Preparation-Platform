@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}AI Interview Preparation Platform{% endblock %}
+{% block content %}
+<section class="hero-section text-center">
+    <div class="container">
+        <span class="badge bg-light mb-3" style="color:#4f46e5;">IPD Project · CSE 3rd Year</span>
+        <h1>Ace Your Next Interview with AI</h1>
+        <p class="lead mx-auto" style="max-width: 640px; opacity:.9;">
+            Practice HR, Technical &amp; Aptitude interviews, get instant AI feedback on grammar, relevance,
+            technical accuracy and confidence, and track your improvement over time.
+        </p>
+        <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg fw-semibold px-4">Get Started Free</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">Login</a>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <div class="feature-icon-box mb-3"><i class="bi bi-robot"></i></div>
+                <h5>AI Interview Generator</h5>
+                <p class="text-secondary mb-0">Randomized HR, Technical &amp; Aptitude questions at Easy, Medium or Hard difficulty — a new set every session.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <div class="feature-icon-box mb-3"><i class="bi bi-clipboard-data"></i></div>
+                <h5>Instant AI Evaluation</h5>
+                <p class="text-secondary mb-0">Get scored on grammar, relevance, technical accuracy and confidence, with actionable improvement tips.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <div class="feature-icon-box mb-3"><i class="bi bi-code-square"></i></div>
+                <h5>Coding Practice</h5>
+                <p class="text-secondary mb-0">Solve programming problems in an online editor, run your code, and compare against expected output.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <div class="feature-icon-box mb-3"><i class="bi bi-stopwatch"></i></div>
+                <h5>Timed Mock Interviews</h5>
+                <p class="text-secondary mb-0">Simulate the real pressure of an interview with a timer-based, one-question-at-a-time mock mode.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <div class="feature-icon-box mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+                <h5>Progress Tracking</h5>
+                <p class="text-secondary mb-0">Weekly &amp; monthly progress charts, topic-wise performance, and weak/strong topic detection.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <div class="feature-icon-box mb-3"><i class="bi bi-file-earmark-pdf"></i></div>
+                <h5>Exportable Reports</h5>
+                <p class="text-secondary mb-0">Download a full PDF performance report or email your score summary after every session.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Manage Users · {{ app_name }}{% endblock %}
+{% block content %}
+<h4 class="mb-4">Manage Users</h4>
+
+<div class="card p-4">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Role</th><th>College</th><th>Branch</th><th>Joined</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-danger-subtle text-danger' if u.role == 'admin' else 'bg-secondary-subtle text-dark' }}">
+                            {{ u.role }}
+                        </span>
+                    </td>
+                    <td>{{ u.college or '-' }}</td>
+                    <td>{{ u.branch or '-' }}</td>
+                    <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+                    <td class="d-flex gap-1">
+                        <form method="POST" action="{{ url_for('admin.toggle_role', user_id=u.id) }}" onsubmit="return confirm('Change this user\'s role?');">
+                            <button class="btn btn-sm btn-outline-brand" {% if u.id == current_user.id %}disabled{% endif %}>
+                                Make {{ 'Student' if u.role == 'admin' else 'Admin' }}
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user? This cannot be undone.');">
+                            <button class="btn btn-sm btn-outline-danger" {% if u.id == current_user.id %}disabled{% endif %}>
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

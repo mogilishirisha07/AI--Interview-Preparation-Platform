@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ problem.title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="mb-0">{{ problem.title }}</h5>
+                <span class="badge badge-difficulty-{{ problem.difficulty }}">{{ problem.difficulty }}</span>
+            </div>
+            <p class="text-secondary">{{ problem.description }}</p>
+
+            <div class="mb-2">
+                <div class="small fw-semibold text-secondary">Sample Input</div>
+                <pre class="bg-light p-2 rounded small">{{ problem.sample_input }}</pre>
+            </div>
+            <div>
+                <div class="small fw-semibold text-secondary">Expected Output</div>
+                <pre class="bg-light p-2 rounded small">{{ problem.sample_output }}</pre>
+            </div>
+
+            {% if last_submission %}
+            <hr>
+            <div class="small text-secondary">
+                Last submission:
+                {% if last_submission.passed %}
+                <span class="badge bg-success">Passed</span>
+                {% else %}
+                <span class="badge bg-danger">Failed</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0"><i class="bi bi-code-slash"></i> Code Editor (Python)</h6>
+                <button id="runBtn" class="btn btn-brand btn-sm"><i class="bi bi-play-fill"></i> Run Code</button>
+            </div>
+            <textarea id="codeEditor" spellcheck="false">{{ (last_submission.code if last_submission else problem.starter_code) }}</textarea>
+
+            <div class="mt-3">
+                <div class="small fw-semibold text-secondary mb-1">Output</div>
+                <div id="outputBox" class="output-box">Run your code to see output here...</div>
+            </div>
+
+            <div id="verdictBox" class="mt-3"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const runUrl = "{{ url_for('coding.run_code', question_id=problem.id) }}";
+const runBtn = document.getElementById('runBtn');
+const codeEditor = document.getElementById('codeEditor');
+const outputBox = document.getElementById('outputBox');
+const verdictBox = document.getElementById('verdictBox');
+
+codeEditor.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.selectionStart, end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 4;
+    }
+});
+
+runBtn.addEventListener('click', function () {
+    runBtn.disabled = true;
+    runBtn.innerHTML = 'Running <span class="spinner-border spinner-border-sm"></span>';
+    outputBox.textContent = 'Executing...';
+    verdictBox.innerHTML = '';
+
+    fetch(runUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: codeEditor.value })
+    })
+    .then(r => r.json())
+    .then(data => {
+        outputBox.textContent = data.stdout || data.stderr || '(no output)';
+        if (data.stderr) {
+            verdictBox.innerHTML = `<div class="alert alert-danger py-2 small mb-0">${data.stderr}</div>`;
+        } else if (data.passed) {
+            verdictBox.innerHTML = `<div class="alert alert-success py-2 small mb-0"><i class="bi bi-check-circle"></i> Output matches expected result. Test passed!</div>`;
+        } else {
+            verdictBox.innerHTML = `<div class="alert alert-warning py-2 small mb-0"><i class="bi bi-exclamation-triangle"></i> Output does not match expected: <code>${data.expected}</code></div>`;
+        }
+    })
+    .catch(() => { outputBox.textContent = 'Error running code.'; })
+    .finally(() => { runBtn.disabled = false; runBtn.innerHTML = '<i class="bi bi-play-fill"></i> Run Code'; });
+});
+</script>
+{% endblock %}

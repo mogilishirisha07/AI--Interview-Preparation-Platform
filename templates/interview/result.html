@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Interview Report · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+
+        <div class="card p-4 p-md-5 mb-4 text-center">
+            <h5 class="text-secondary mb-1">Overall Performance</h5>
+            <div class="score-ring-label" style="font-size: 3rem; color:#4f46e5;">{{ session_obj.score }}<span style="font-size:1.2rem;color:#767b91;">/100</span></div>
+            <div class="d-flex justify-content-center gap-2 mt-2">
+                <span class="badge badge-difficulty-{{ session_obj.difficulty }}">{{ session_obj.difficulty }}</span>
+                <span class="badge bg-secondary-subtle text-dark">{{ session_obj.category }}</span>
+                <span class="badge bg-light text-dark border">{{ session_obj.date.strftime('%d %b %Y, %H:%M') }}</span>
+            </div>
+            <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap">
+                <a href="{{ url_for('interview.export_pdf', session_id=session_obj.id) }}" class="btn btn-outline-brand">
+                    <i class="bi bi-file-earmark-pdf"></i> Export PDF Report
+                </a>
+                <button class="btn btn-outline-brand" id="emailReportBtn">
+                    <i class="bi bi-envelope"></i> Email Score Report
+                </button>
+                <a href="{{ url_for('interview.setup') }}" class="btn btn-brand"><i class="bi bi-arrow-repeat"></i> Practice Again</a>
+            </div>
+            <div id="emailStatus" class="small text-secondary mt-2"></div>
+        </div>
+
+        <h5 class="mb-3">Question-wise Breakdown</h5>
+        {% for a in answers %}
+        <div class="card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="mb-0">Q{{ loop.index }}. {{ a.question.question if a.question else 'Question' }}</h6>
+                <span class="badge" style="background-color:#4f46e5; color:white;">{{ a.score }}/100</span>
+            </div>
+            <p class="text-secondary mb-2"><strong>Your Answer:</strong> {{ a.answer or '(no answer submitted)' }}</p>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge bg-primary-subtle text-primary">Grammar: {{ a.grammar_score }}</span>
+                <span class="badge bg-info-subtle text-info">Relevance: {{ a.relevance_score }}</span>
+                <span class="badge bg-success-subtle text-success">Technical: {{ a.technical_score }}</span>
+                <span class="badge bg-warning-subtle text-warning">Confidence: {{ a.confidence_score }}</span>
+            </div>
+            <div class="alert alert-light border mb-0 py-2 small">{{ a.ai_feedback }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('emailReportBtn').addEventListener('click', function() {
+    const btn = this;
+    const status = document.getElementById('emailStatus');
+    btn.disabled = true;
+    fetch("{{ url_for('interview.email_report', session_id=session_obj.id) }}", { method: 'POST' })
+        .then(r => r.json())
+        .then(data => { status.textContent = data.message; btn.disabled = false; })
+        .catch(() => { status.textContent = 'Something went wrong.'; btn.disabled = false; });
+});
+</script>
+{% endblock %}

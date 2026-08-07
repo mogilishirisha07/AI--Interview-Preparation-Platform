@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Resume-Based Questions · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4 p-md-5">
+            <h4 class="mb-1"><i class="bi bi-file-earmark-person"></i> Resume-Based Interview Questions</h4>
+            <p class="text-secondary">Paste your resume text (or a summary of your skills/projects) and the AI will generate tailored interview questions.</p>
+
+            <form method="POST">
+                <textarea name="resume_text" class="form-control mb-3" rows="8" placeholder="Paste your resume text here... e.g. Skilled in Python, Flask, React, SQL. Built a machine learning project for stock prediction...">{{ request.form.get('resume_text', '') }}</textarea>
+                <button type="submit" class="btn btn-brand"><i class="bi bi-magic"></i> Generate Questions</button>
+            </form>
+
+            {% if questions is not none %}
+            <hr class="my-4">
+            <h6>AI-Generated Questions Based on Your Resume</h6>
+            <ul class="list-group mt-3">
+                {% for q in questions %}
+                <li class="list-group-item">{{ q }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Manage Questions · {{ app_name }}{% endblock %}
+{% block content %}
+<h4 class="mb-4">Manage Interview Categories &amp; Questions</h4>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h6 class="mb-3">Add New Question</h6>
+            <form method="POST">
+                <div class="mb-2">
+                    <label class="form-label small">Category</label>
+                    <select name="category" class="form-select" required>
+                        <option value="HR">HR</option>
+                        <option value="Technical">Technical</option>
+                        <option value="Aptitude">Aptitude</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Topic</label>
+                    <input type="text" name="topic" class="form-control" placeholder="e.g. DBMS, OOP">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Difficulty</label>
+                    <select name="difficulty" class="form-select" required>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Question</label>
+                    <textarea name="question" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Ideal Keywords (comma-separated, used for AI relevance scoring)</label>
+                    <input type="text" name="ideal_keywords" class="form-control" placeholder="e.g. stack,queue,lifo,fifo">
+                </div>
+                <button type="submit" class="btn btn-brand w-100"><i class="bi bi-plus-circle"></i> Add Question</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h6 class="mb-3">All Questions ({{ questions|length }})</h6>
+            <div class="table-responsive" style="max-height: 640px; overflow-y:auto;">
+                <table class="table align-middle table-sm">
+                    <thead><tr><th>Category</th><th>Topic</th><th>Difficulty</th><th>Question</th><th></th></tr></thead>
+                    <tbody>
+                        {% for q in questions %}
+                        <tr>
+                            <td>{{ q.category }}</td>
+                            <td>{{ q.topic or '-' }}</td>
+                            <td><span class="badge badge-difficulty-{{ q.difficulty }}">{{ q.difficulty }}</span></td>
+                            <td class="small">{{ q.question[:70] }}{% if q.question|length > 70 %}...{% endif %}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.delete_question', question_id=q.id) }}" onsubmit="return confirm('Delete this question?');">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
