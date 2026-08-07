@@ -80,15 +80,13 @@ def create_app():
 
 app = create_app()
 
-if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-        from models import User
-        if User.query.count() == 0:
-            from seed_data import seed_all
-            seed_all(db)
-            print("Database seeded with demo data:")
-            print("  Admin   -> admin@example.com / admin123")
-            print("  Student -> student@example.com / student123")
+with app.app_context():
+    db.create_all()
 
+    from models import User
+    if User.query.count() == 0:
+        from seed_data import seed_all
+        seed_all(db)
+
+if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
