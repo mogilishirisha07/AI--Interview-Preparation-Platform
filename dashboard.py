@@ -45,6 +45,8 @@ def index():
     notifications = Notification.query.filter_by(user_id=current_user.id, is_read=False).order_by(
         Notification.created_at.desc()
     ).limit(5).all()
+    for s in sessions:
+        print(f"ID={s.id}, Category={s.category}, Difficulty={s.difficulty}")
 
     return render_template(
         "dashboard/index.html",
